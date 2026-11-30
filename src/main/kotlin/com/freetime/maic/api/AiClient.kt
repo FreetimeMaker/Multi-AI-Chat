@@ -1,6 +1,8 @@
 package com.freetime.maic.api
 
 import com.google.gson.Gson
+import com.google.gson.JsonParser
+import okhttp3.HttpUrl.Companion.toHttpUrl
 import com.freetime.maic.settings.AppSettingsState
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
@@ -9,6 +11,64 @@ import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 import java.util.concurrent.TimeUnit
+
+internal object ModelCatalog {
+    private val client = OkHttpClient.Builder().callTimeout(15, TimeUnit.SECONDS).followRedirects(false).build()
+
+    fun list(provider: String, apiKey: String): List<String> {
+        require(apiKey.isNotBlank()) { "Configure the $provider API key first." }
+        val request = Request.Builder()
+        val endpoint = when (provider) {
+            "OpenAI" -> {
+                request.header("Authorization", "Bearer $apiKey")
+                "https://api.openai.com/v1/models"
+            }
+            "Anthropic" -> {
+                request.header("x-api-key", apiKey).header("anthropic-version", "2023-06-01")
+                "https://api.anthropic.com/v1/models"
+            }
+            "Gemini" -> {
+                request.header("x-goog-api-key", apiKey)
+                "https://generativelanguage.googleapis.com/v1beta/models"
+            }
+            else -> error("Unknown provider")
+        }
+        val models = linkedSetOf<String>()
+        var cursor: String? = null
+        val seen = mutableSetOf<String>()
+        do {
+            val url = endpoint.toHttpUrl().newBuilder().apply {
+                cursor?.let { addQueryParameter(if (provider == "Gemini") "pageToken" else "after_id", it) }
+            }.build()
+            val payload = client.newCall(request.url(url).build()).execute().use { response ->
+                check(response.isSuccessful) { "Model list returned HTTP ${response.code}." }
+                JsonParser.parseString(response.body?.string().orEmpty()).asJsonObject
+            }
+            val field = if (provider == "Gemini") "models" else "data"
+            for (entry in payload.getAsJsonArray(field) ?: com.google.gson.JsonArray()) {
+                val item = entry.asJsonObject
+                if (provider == "Gemini") {
+                    val methods = item.getAsJsonArray("supportedGenerationMethods")
+                    if (methods?.any { it.asString == "generateContent" } == true) {
+                        models.add(item.get("name").asString.removePrefix("models/"))
+                    }
+                } else {
+                    val id = item.get("id").asString
+                    if (provider == "Anthropic" || ((id.startsWith("gpt-") || id.matches(Regex("o[0-9].*"))) &&
+                            listOf("audio", "realtime", "transcribe", "tts", "image", "codex", "-pro").none { it in id })) {
+                        models.add(id)
+                    }
+                }
+            }
+            cursor = when (provider) {
+                "Gemini" -> payload.get("nextPageToken")?.asString
+                "Anthropic" -> if (payload.get("has_more")?.asBoolean == true) payload.get("last_id")?.asString else null
+                else -> null
+            }
+        } while (!cursor.isNullOrBlank() && seen.add(cursor))
+        return models.toList()
+    }
+}
 
 interface AiClient {
     fun generateResponseStream(prompt: String): Flow<String>
@@ -138,6 +198,7 @@ class AnthropicClient(private val apiKey: String, private val model: String) : A
 
 class GeminiClient(private val apiKey: String, private val model: String) : AiClient {
     internal val client = OkHttpClient.Builder()
+        .followRedirects(false)
         .connectTimeout(30, TimeUnit.SECONDS)
         .readTimeout(60, TimeUnit.SECONDS)
         .build()
@@ -156,7 +217,8 @@ class GeminiClient(private val apiKey: String, private val model: String) : AiCl
         )
 
         val request = Request.Builder()
-            .url("https://generativelanguage.googleapis.com/v1beta/models/$model:streamGenerateContent?key=$apiKey")
+            .url("https://generativelanguage.googleapis.com/v1beta/models/$model:streamGenerateContent")
+                        .header("x-goog-api-key", apiKey)
             .post(gson.toJson(requestBody).toRequestBody("application/json".toMediaType()))
             .build()
 
