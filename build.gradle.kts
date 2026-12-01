@@ -8,6 +8,11 @@ plugins {
 group = "com.freetime"
 version = "1.2.0"
 
+val pluginVersion = version.toString()
+tasks.register("printPluginVersion") {
+    doLast { println(pluginVersion) }
+}
+
 repositories {
     mavenCentral()
     intellijPlatform {
@@ -16,8 +21,7 @@ repositories {
 }
 
 java {
-    sourceCompatibility = JavaVersion.VERSION_17
-    targetCompatibility = JavaVersion.VERSION_17
+    toolchain.languageVersion.set(JavaLanguageVersion.of(21))
 }
 
 dependencies {
