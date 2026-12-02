@@ -30,7 +30,10 @@ class UpdateNotificationActivity : ProjectActivity {
         val content = """
             Multi AI Chat has been updated to $version!<br><br>
             <b>What's New:</b><br>
-            - Updated Gemini from 2.5-* to 3.6-*.
+            - Added a Refresh Models button to fetch available models from OpenAI, Gemini, and Anthropic.
+            - Expanded the built-in model lists and preserved saved model selections.
+            - Gemini API keys are now sent in a request header instead of the URL, and Gemini requests no longer follow redirects.
+            - Updated bundled dependencies: Kotlin standard library to 2.4.21, OkHttp to 5.5.1, and Gson to 2.15.0.
         """.trimIndent()
 
         NotificationGroupManager.getInstance()

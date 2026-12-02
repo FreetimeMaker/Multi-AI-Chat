@@ -6,7 +6,7 @@ plugins {
 }
 
 group = "com.freetime"
-version = "1.2.0"
+version = "1.2.1"
 
 val pluginVersion = version.toString()
 tasks.register("printPluginVersion") {
@@ -48,9 +48,12 @@ intellijPlatform {
         version = project.version.toString()
 
         changeNotes = """
-            <h3>1.2.0</h3>
+            <h3>$pluginVersion</h3>
             <ul>
-                <li>Updated Gemini from 2.5-* to 3.6-*.</li>
+                <li>Added a Refresh Models button to fetch available models from OpenAI, Gemini, and Anthropic.</li>
+                <li>Expanded the built-in model lists and preserved saved model selections.</li>
+                <li>Gemini API keys are now sent in a request header instead of the URL, and Gemini requests no longer follow redirects.</li>
+                <li>Updated bundled dependencies: Kotlin standard library to 2.4.21, OkHttp to 5.5.1, and Gson to 2.15.0.</li>
             </ul>
         """.trimIndent()
 

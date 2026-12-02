@@ -6,9 +6,15 @@ Multi AI Chat is a JetBrains IDE plugin for chatting with OpenAI, Google Gemini,
 
 The plugin targets the IntelliJ Platform 2026.1 (build 261 or later).
 
+### Install manually
+
 1. Open the repository’s [Actions page](https://github.com/FreetimeMaker/Multi-AI-Chat/actions), select a successful **Build plugin** run, and download the **multi-ai-chat-plugin** artifact.
 2. Extract the downloaded artifact to get the plugin ZIP. Leave that inner ZIP intact.
 3. In the IDE, go to **Settings → Plugins**, open the gear menu, and choose **Install Plugin from Disk…**. Select the plugin ZIP and restart the IDE if prompted.
+
+### Install from JetBrains Marketplace
+
+<iframe width="384px" height="319px" src="https://plugins.jetbrains.com/embeddable/card/31689"></iframe>
 
 ## Setup and usage
 
