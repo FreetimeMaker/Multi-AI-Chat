@@ -8,8 +8,8 @@ The plugin targets the IntelliJ Platform 2026.1 (build 261 or later).
 
 ### Install manually
 
-1. Build the installable plugin ZIP locally as described in [Build locally](#build-locally). The CI artifact contains only the main JAR, not the dependencies needed for installation.
-2. In the IDE, go to **Settings → Plugins**, open the gear menu, and choose **Install Plugin from Disk…**. Select the plugin ZIP from `build/distributions/` and restart the IDE if prompted.
+1. Download the `multi-ai-chat-plugin` artifact from a successful [Build plugin run](https://github.com/FreetimeMaker/Multi-AI-Chat/actions) and extract the outer artifact archive. Keep the inner plugin ZIP intact. Alternatively, [build the plugin ZIP locally](#build-locally).
+2. In the IDE, go to **Settings → Plugins**, open the gear menu, and choose **Install Plugin from Disk…**. Select the plugin ZIP and restart the IDE if prompted.
 
 ### Install from JetBrains Marketplace
 
@@ -41,7 +41,7 @@ To launch a sandbox IDE with the plugin installed, run `./gradlew runIde` (`grad
 
 ## Continuous integration
 
-The [Build plugin workflow](.github/workflows/build-plugin.yml) runs on pushes and pull requests and can also be started manually. It builds the plugin ZIP with `build_plugin.sh`, extracts `Multi AI Plugin-<version>.jar`, and uploads only that JAR as the `multi-ai-chat-plugin` artifact.
+The [Build plugin workflow](.github/workflows/build-plugin.yml) runs on pushes and pull requests and can also be started manually. It builds the installable plugin ZIP with `build_plugin.sh`, checks that OkHttp is packaged, and uploads the complete ZIP as the `multi-ai-chat-plugin` artifact. Use the inner plugin ZIP for installation or verification, not the main JAR alone.
 
 After a successful build and upload on the default branch, the workflow creates a `v<version>` Git tag if that tag does not already exist. The version comes from [`build.gradle.kts`](build.gradle.kts). Existing tags are never moved. The workflow uploads a build artifact; it does not publish a GitHub release or a JetBrains Marketplace listing.
 
