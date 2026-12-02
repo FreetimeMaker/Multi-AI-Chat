@@ -41,7 +41,9 @@ To launch a sandbox IDE with the plugin installed, run `./gradlew runIde` (`grad
 
 ## Continuous integration
 
-The [Build plugin workflow](.github/workflows/build-plugin.yml) runs on pushes and pull requests and can also be started manually. It builds with `build_plugin.sh` and uploads the contents of `build/` as the `multi-ai-chat-plugin` artifact. Use the plugin ZIP in `distributions/` for installation or verification, not the main JAR alone.
+The [Build plugin workflow](.github/workflows/build-plugin.yml) runs on pushes to `master` and on `v*` tag pushes, or manually on `master`. It builds with `build_plugin.sh` and uploads the contents of `build/` as the `multi-ai-chat-plugin` artifact. Use the plugin ZIP in `distributions/` for installation or verification, not the main JAR alone.
+
+The [Test plugin workflow](.github/workflows/test-plugin.yml) builds and runs Gradle tests on pull requests and pushes to branches other than `master`. It can also be started manually on a non-`master` branch. It uploads `build/` as `multi-ai-chat-plugin-test` and never creates tags.
 
 After a successful build and upload on the default branch, the workflow creates a `v<version>` Git tag if that tag does not already exist. The version comes from [`build.gradle.kts`](build.gradle.kts). Existing tags are never moved. The workflow uploads a build artifact; it does not publish a GitHub release or a JetBrains Marketplace listing.
 
