@@ -38,11 +38,20 @@ jobs:
                   fi
             - name: Build plugin ZIP
               run: bash build_plugin.sh --console=plain
-            - name: Upload plugin ZIP
+            - name: Extract main plugin JAR
+              shell: bash
+              env:
+                  VERSION: ${{ steps.versioncheck.outputs.version }}
+              run: |
+                  set -euo pipefail
+                  mkdir -p build/ci-artifact
+                  unzip -j "build/distributions/Multi_AI_Plugin-$VERSION.zip" \
+                    "Multi AI Plugin/lib/Multi AI Plugin-$VERSION.jar" -d build/ci-artifact
+            - name: Upload main plugin JAR
               uses: actions/upload-artifact@v7
               with:
                   name: multi-ai-chat-plugin
-                  path: build/distributions/*.zip
+                  path: build/ci-artifact/Multi AI Plugin-${{ steps.versioncheck.outputs.version }}.jar
                   if-no-files-found: error
             - name: Create and push tag
               if: steps.versioncheck.outputs.create_tag == 'true' && github.event_name != 'pull_request' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)

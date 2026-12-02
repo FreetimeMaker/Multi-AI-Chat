@@ -8,9 +8,8 @@ The plugin targets the IntelliJ Platform 2026.1 (build 261 or later).
 
 ### Install manually
 
-1. Open the repository’s [Actions page](https://github.com/FreetimeMaker/Multi-AI-Chat/actions), select a successful **Build plugin** run, and download the **multi-ai-chat-plugin** artifact.
-2. Extract the downloaded artifact to get the plugin ZIP. Leave that inner ZIP intact.
-3. In the IDE, go to **Settings → Plugins**, open the gear menu, and choose **Install Plugin from Disk…**. Select the plugin ZIP and restart the IDE if prompted.
+1. Build the installable plugin ZIP locally as described in [Build locally](#build-locally). The CI artifact contains only the main JAR, not the dependencies needed for installation.
+2. In the IDE, go to **Settings → Plugins**, open the gear menu, and choose **Install Plugin from Disk…**. Select the plugin ZIP from `build/distributions/` and restart the IDE if prompted.
 
 ### Install from JetBrains Marketplace
 
@@ -42,7 +41,7 @@ To launch a sandbox IDE with the plugin installed, run `./gradlew runIde` (`grad
 
 ## Continuous integration
 
-The [Build plugin workflow](.github/workflows/build-plugin.yml) runs on pushes and pull requests and can also be started manually. It builds with `build_plugin.sh` and uploads the plugin ZIP as the `multi-ai-chat-plugin` artifact.
+The [Build plugin workflow](.github/workflows/build-plugin.yml) runs on pushes and pull requests and can also be started manually. It builds the plugin ZIP with `build_plugin.sh`, extracts `Multi AI Plugin-<version>.jar`, and uploads only that JAR as the `multi-ai-chat-plugin` artifact.
 
 After a successful build and upload on the default branch, the workflow creates a `v<version>` Git tag if that tag does not already exist. The version comes from [`build.gradle.kts`](build.gradle.kts). Existing tags are never moved. The workflow uploads a build artifact; it does not publish a GitHub release or a JetBrains Marketplace listing.
 
